@@ -1,0 +1,212 @@
+# Cell 1
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.linear_model import LinearRegression
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import r2_score, mean_squared_error
+from sklearn.metrics import mean_absolute_error
+
+
+# Cell 2
+
+df = pd.read_csv("uber.csv")
+
+# Cell 3
+
+df.head()
+
+# Cell 4
+
+df.info()
+
+# Cell 5
+
+df.shape
+
+# Cell 6
+
+print(df.isnull().sum())
+
+# Cell 7
+
+# Remove unnecessary columns
+df = df.drop(['Unnamed: 0', 'key'], axis=1)
+
+# Remove missing values and duplicates
+df = df.dropna()
+df = df.drop_duplicates()
+
+# Convert datetime
+df['pickup_datetime'] = pd.to_datetime(df['pickup_datetime'])
+
+# Extract date and time features
+df['hour'] = df['pickup_datetime'].dt.hour
+df['day'] = df['pickup_datetime'].dt.day
+df['month'] = df['pickup_datetime'].dt.month
+df['year'] = df['pickup_datetime'].dt.year
+df['weekday'] = df['pickup_datetime'].dt.dayofweek
+
+# Remove original datetime column
+df = df.drop('pickup_datetime', axis=1)
+
+# Remove invalid fare and passenger count
+df = df[df['fare_amount'] > 0]
+df = df[df['passenger_count'].between(1, 6)]
+
+# Remove invalid coordinates
+df = df[df['pickup_latitude'].between(-90, 90)]
+df = df[df['dropoff_latitude'].between(-90, 90)]
+df = df[df['pickup_longitude'].between(-180, 180)]
+df = df[df['dropoff_longitude'].between(-180, 180)]
+
+df.head()
+
+
+# Cell 8
+
+df['distance'] = np.sqrt(
+    (df['dropoff_latitude'] - df['pickup_latitude'])**2 +
+    (df['dropoff_longitude'] - df['pickup_longitude'])**2
+)
+
+# Cell 9
+
+# Remove zero and unusually large distances
+df = df[df['distance'] > 0]
+df = df[df['distance'] < 1]
+
+# Cell 10
+
+df.head()
+
+# Cell 11
+
+sns.boxplot(x=df['fare_amount'])
+plt.title("Before Outlier Removal")
+plt.show()
+
+# Cell 12
+
+Q1 = df['fare_amount'].quantile(0.25)
+Q3 = df['fare_amount'].quantile(0.75)
+
+IQR = Q3 - Q1
+
+lower = Q1 - 1.5 * IQR
+upper = Q3 + 1.5 * IQR
+
+outliers = df[(df['fare_amount'] < lower) |
+              (df['fare_amount'] > upper)]
+
+print("Number of outliers:", len(outliers))
+
+df = df[df['fare_amount'].between(lower, upper)]
+
+# Cell 13
+
+sns.boxplot(x=df['fare_amount'])
+plt.title("After Outlier Removal")
+plt.show()
+
+# Cell 14
+
+plt.figure(figsize=(12, 8))
+
+sns.heatmap(df.corr(), annot=True, cmap='coolwarm')
+
+plt.title("Correlation Heatmap")
+plt.show()
+
+# Cell 15
+
+# Independent variables
+X = df.drop('fare_amount', axis=1)
+
+# Dependent variable
+y = df['fare_amount']
+
+# Split dataset
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42
+)
+
+print("Training data:", X_train.shape)
+print("Testing data:", X_test.shape)
+
+# Cell 16
+
+lr = LinearRegression()
+
+# Train model
+lr.fit(X_train, y_train)
+
+# Predict values
+lr_pred = lr.predict(X_test)
+
+# Cell 17
+
+rf = RandomForestRegressor(n_estimators=20, random_state=42)
+
+# Train model
+rf.fit(X_train, y_train)
+
+# Predict values
+rf_pred = rf.predict(X_test)
+
+# Cell 18
+
+lr_r2 = r2_score(y_test, lr_pred)
+lr_mse = mean_squared_error(y_test, lr_pred)
+lr_rmse = np.sqrt(lr_mse)
+lr_mae = mean_absolute_error(y_test, lr_pred)
+
+print("Linear Regression Results:")
+print("R2 Score:", lr_r2)
+print("MSE:", lr_mse)
+print("RMSE:", lr_rmse)
+print("MAE:", lr_mae)
+
+# Cell 19
+
+rf_r2 = r2_score(y_test, rf_pred)
+rf_mse = mean_squared_error(y_test, rf_pred)
+rf_rmse = np.sqrt(rf_mse)
+rf_mae = mean_absolute_error(y_test, rf_pred)
+
+print("Random Forest Regression Results:")
+print("R2 Score:", rf_r2)
+print("MSE:", rf_mse)
+print("RMSE:", rf_rmse)
+print("MAE:", rf_mae)
+
+# Cell 20
+
+results = pd.DataFrame({
+    'Model': ['Linear Regression', 'Random Forest'],
+    'R2 Score': [lr_r2, rf_r2],
+    'MSE': [lr_mse, rf_mse],
+    'RMSE': [lr_rmse, rf_rmse],
+    'MAE': [lr_mae, rf_mae]
+})
+
+results
+
+# Cell 21
+
+results.plot(x='Model', y=['R2 Score'], kind='bar')
+
+plt.title("R2 Score Comparison")
+plt.xticks(rotation=0)
+plt.show()
+
+results.plot(x='Model', y=['RMSE', 'MAE'], kind='bar')
+
+plt.title("Error Comparison")
+plt.xticks(rotation=0)
+plt.show()
+

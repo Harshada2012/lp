@@ -1,0 +1,198 @@
+# Cell 1
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.preprocessing import StandardScaler
+from sklearn.cluster import KMeans
+from sklearn.cluster import AgglomerativeClustering
+from scipy.cluster.hierarchy import dendrogram, linkage
+
+# Cell 2
+
+df = pd.read_csv("sales_data_sample.csv", encoding='latin1')
+
+df.head()
+
+# Cell 3
+
+df.shape
+
+# Cell 4
+
+df.info()
+
+# Cell 5
+
+df.isnull().sum()
+
+# Cell 6
+
+df.describe()
+
+# Cell 7
+
+# Select relevant numerical features
+df = df[['QUANTITYORDERED', 'SALES']]
+
+# Remove missing values
+df = df.dropna()
+
+df.head()
+
+# Cell 8
+
+plt.scatter(df['QUANTITYORDERED'], df['SALES'])
+
+plt.xlabel("Quantity Ordered")
+plt.ylabel("Sales")
+plt.title("Original Sales Data")
+plt.show()
+
+# Cell 9
+
+scaler = StandardScaler()
+
+X = scaler.fit_transform(df)
+
+print(X)
+
+# Cell 10
+
+wcss = []
+
+for i in range(1, 11):
+
+    kmeans = KMeans(n_clusters=i,
+                    random_state=42, n_init=10)
+
+    kmeans.fit(X)
+
+    wcss.append(kmeans.inertia_)
+
+plt.plot(range(1, 11), wcss, marker='o')
+
+plt.xlabel("Number of Clusters (K)")
+plt.ylabel("WCSS")
+plt.title("Elbow Method")
+plt.xticks(range(1, 11))
+plt.grid()
+plt.show()
+
+# Cell 11
+
+k = 3
+
+kmeans = KMeans(n_clusters=k,
+                random_state=42, n_init=10)
+
+df['KMeans_Cluster'] = kmeans.fit_predict(X)
+
+df.head()
+
+# Cell 12
+
+sns.scatterplot(
+    x='QUANTITYORDERED',
+    y='SALES',
+    hue='KMeans_Cluster',
+    palette='Set1',
+    data=df
+)
+
+plt.title("K-Means Clustering")
+plt.xlabel("Quantity Ordered")
+plt.ylabel("Sales")
+plt.show()
+
+# Cell 13
+
+centroids = scaler.inverse_transform(kmeans.cluster_centers_)
+
+sns.scatterplot(
+    x='QUANTITYORDERED',
+    y='SALES',
+    hue='KMeans_Cluster',
+    palette='Set1',
+    data=df
+)
+
+plt.scatter(centroids[:, 0], centroids[:, 1],
+            color='black', marker='X', s=200,
+            label='Centroids')
+
+plt.title("K-Means Clustering with Centroids")
+plt.legend()
+plt.show()
+
+# Cell 14
+
+print(df['KMeans_Cluster'].value_counts())
+
+df.groupby('KMeans_Cluster')[['QUANTITYORDERED', 'SALES']].mean()
+
+# Cell 15
+
+plt.figure(figsize=(12, 6))
+
+dendrogram(linkage(X, method='ward'),
+           truncate_mode='lastp', p=20)
+
+plt.title("Hierarchical Clustering Dendrogram")
+plt.xlabel("Data Points / Groups")
+plt.ylabel("Euclidean Distance")
+plt.show()
+
+# Cell 16
+
+hc = AgglomerativeClustering(
+    n_clusters=k,
+    linkage='ward'
+)
+
+df['Hierarchical_Cluster'] = hc.fit_predict(X)
+
+df.head()
+
+# Cell 17
+
+sns.scatterplot(
+    x='QUANTITYORDERED',
+    y='SALES',
+    hue='Hierarchical_Cluster',
+    palette='Set1',
+    data=df
+)
+
+plt.title("Hierarchical Clustering")
+plt.xlabel("Quantity Ordered")
+plt.ylabel("Sales")
+plt.show()
+
+# Cell 18
+
+print(df['Hierarchical_Cluster'].value_counts())
+
+df.groupby('Hierarchical_Cluster')[['QUANTITYORDERED', 'SALES']].mean()
+
+# Cell 19
+
+from sklearn.metrics import silhouette_score
+
+kmeans_score = silhouette_score(X, df['KMeans_Cluster'])
+
+hc_score = silhouette_score(X, df['Hierarchical_Cluster'])
+
+results = pd.DataFrame({
+    'Model': ['K-Means', 'Hierarchical'],
+    'Silhouette Score': [kmeans_score, hc_score]
+})
+
+results
+
+# Cell 20
+
+
+

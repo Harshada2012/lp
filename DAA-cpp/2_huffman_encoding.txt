@@ -1,0 +1,105 @@
+#include <iostream>
+#include <queue>
+#include <map>
+#include <string>
+using namespace std;
+
+struct Node {
+    char ch;
+    int freq;
+    Node *left, *right;
+
+    Node(char c, int f) {
+        ch = c;
+        freq = f;
+        left = right = NULL;
+    }
+};
+
+// Comparator for min-heap
+struct Compare {
+    bool operator()(Node* a, Node* b) {
+        return a->freq > b->freq;
+    }
+};
+
+// Generate Huffman codes
+void generateCodes(Node* root, string code,
+                   map<char, string>& codes) {
+    if (root == NULL)
+        return;
+
+    if (root->left == NULL && root->right == NULL) {
+        codes[root->ch] = code.empty() ? "0" : code;
+        return;
+    }
+
+    generateCodes(root->left, code + "0", codes);
+    generateCodes(root->right, code + "1", codes);
+}
+
+// Huffman Encoding
+void huffmanEncoding(string text) {
+    map<char, int> freq;
+
+    // Calculate character frequencies
+    for (char ch : text)
+        freq[ch]++;
+
+    priority_queue<Node*, vector<Node*>, Compare> pq;
+
+    // Insert nodes into min-heap
+    for (auto p : freq)
+        pq.push(new Node(p.first, p.second));
+
+    // Construct Huffman tree
+    while (pq.size() > 1) {
+        Node* left = pq.top();
+        pq.pop();
+
+        Node* right = pq.top();
+        pq.pop();
+
+        Node* parent = new Node('$',
+                               left->freq + right->freq);
+
+        parent->left = left;
+        parent->right = right;
+
+        pq.push(parent);
+    }
+
+    map<char, string> codes;
+    generateCodes(pq.top(), "", codes);
+
+    cout << "\nCharacter\tFrequency\tCode\n";
+
+    for (auto p : codes) {
+        cout << p.first << "\t\t"
+             << freq[p.first] << "\t\t"
+             << p.second << endl;
+    }
+
+    cout << "\nEncoded string: ";
+
+    for (char ch : text)
+        cout << codes[ch];
+
+    cout << endl;
+}
+
+int main() {
+    string text;
+
+    cout << "Enter a string: ";
+    getline(cin, text);
+
+    if (text.empty()) {
+        cout << "String cannot be empty.";
+        return 0;
+    }
+
+    huffmanEncoding(text);
+
+    return 0;
+}

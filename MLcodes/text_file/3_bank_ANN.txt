@@ -1,0 +1,184 @@
+# Cell 1
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neural_network import MLPClassifier
+
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import classification_report
+
+# Cell 2
+
+df = pd.read_csv("Churn_Modelling.csv")
+
+df.head()
+
+# Cell 3
+
+df.shape
+
+# Cell 4
+
+df.info()
+
+# Cell 5
+
+df.isnull().sum()
+
+# Cell 6
+
+print(df['Exited'].value_counts())
+
+# Cell 7
+
+# Remove unnecessary columns
+df = df.drop(['RowNumber', 'CustomerId', 'Surname'], axis=1)
+
+# Remove missing values and duplicates
+df = df.dropna()
+df = df.drop_duplicates()
+
+# Convert categorical columns into numerical columns
+df = pd.get_dummies(df, columns=['Geography', 'Gender'], drop_first=True, dtype=int)
+
+df.head()
+
+# Cell 8
+
+sns.countplot(x='Exited', data=df)
+
+plt.title("Customer Churn Distribution")
+plt.xlabel("Exited")
+plt.ylabel("Number of Customers")
+plt.show()
+
+# Cell 9
+
+# Independent variables
+X = df.drop('Exited', axis=1)
+
+# Dependent variable
+y = df['Exited']
+
+# Cell 10
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+print("Training data:", X_train.shape)
+print("Testing data:", X_test.shape)
+
+# Cell 11
+
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Cell 12
+
+ann = MLPClassifier(
+    hidden_layer_sizes=(16, 8),
+    activation='relu',
+    solver='adam',
+    max_iter=200,
+    random_state=42
+)
+
+# Train model
+ann.fit(X_train, y_train)
+
+# Predict values
+ann_pred = ann.predict(X_test)
+
+# Cell 13
+
+ann_acc = accuracy_score(y_test, ann_pred)
+
+print("Accuracy:", ann_acc)
+print("Accuracy Percentage:", ann_acc * 100)
+
+print("\nClassification Report:")
+print(classification_report(y_test, ann_pred))
+
+# Cell 14
+
+cm = confusion_matrix(y_test, ann_pred)
+
+print(cm)
+
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
+
+plt.title("ANN Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()
+
+# Cell 15
+
+ann_improved = MLPClassifier(
+    hidden_layer_sizes=(16, 8),
+    activation='relu',
+    solver='adam',
+    max_iter=500,
+    random_state=42
+)
+
+# Train improved model
+ann_improved.fit(X_train, y_train)
+
+# Predict values
+improved_pred = ann_improved.predict(X_test)
+
+# Cell 16
+
+improved_acc = accuracy_score(y_test, improved_pred)
+
+print("Improved Model Accuracy:", improved_acc)
+print("Accuracy Percentage:", improved_acc * 100)
+
+print("\nClassification Report:")
+print(classification_report(y_test, improved_pred))
+
+# Cell 17
+
+cm = confusion_matrix(y_test, improved_pred)
+
+print(cm)
+
+sns.heatmap(cm, annot=True, fmt='d', cmap='Greens')
+
+plt.title("Improved ANN Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()
+
+# Cell 18
+
+results = pd.DataFrame({
+    'Model': ['Initial ANN', 'Improved ANN'],
+    'Accuracy': [ann_acc, improved_acc]
+})
+
+results
+
+# Cell 19
+
+results.plot(x='Model', y='Accuracy', kind='bar')
+
+plt.title("Neural Network Accuracy Comparison")
+plt.ylabel("Accuracy")
+plt.xticks(rotation=0)
+plt.show()
+
+# Cell 20
+
+
+

@@ -1,0 +1,54 @@
+import random
+
+
+def partition(arr, low, high):
+    pivot = arr[high]
+    pIndex = low
+
+    for i in range(low, high):
+        if arr[i] <= pivot:
+            arr[pIndex], arr[i] = arr[i], arr[pIndex]
+            pIndex += 1
+
+    arr[pIndex], arr[high] = arr[high], arr[pIndex]
+
+    return pIndex
+
+
+# Deterministic Quick Sort
+def deterministic_quick_sort(arr, low, high):
+
+    if low < high:
+        pIndex = partition(arr, low, high)
+
+        deterministic_quick_sort(arr, low, pIndex - 1)
+        deterministic_quick_sort(arr, pIndex + 1, high)
+
+
+# Randomized Quick Sort
+def randomized_quick_sort(arr, low, high):
+
+    if low < high:
+        randomIndex = random.randint(low, high)
+
+        arr[randomIndex], arr[high] = arr[high], arr[randomIndex]
+
+        pIndex = partition(arr, low, high)
+
+        randomized_quick_sort(arr, low, pIndex - 1)
+        randomized_quick_sort(arr, pIndex + 1, high)
+
+
+# Main program
+arr = list(map(int, input("Enter array elements: ").split()))
+
+arr1 = arr.copy()
+arr2 = arr.copy()
+
+n = len(arr)
+
+deterministic_quick_sort(arr1, 0, n - 1)
+randomized_quick_sort(arr2, 0, n - 1)
+
+print("Deterministic Quick Sort:", arr1)
+print("   Randomized Quick Sort:", arr2)

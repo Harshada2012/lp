@@ -1,0 +1,61 @@
+# Cell 1
+
+import numpy as np
+import matplotlib.pyplot as plt
+
+# Cell 2
+
+# Original function
+def f(x):
+    return (x + 3)**2
+
+# Derivative of function
+def derivative(x):
+    return 2 * (x + 3)
+
+# Cell 3
+
+x = 2
+learning_rate = 0.1
+iterations = 100
+
+x_history = [x]
+y_history = [f(x)]
+
+# Cell 4
+
+for i in range(iterations):
+
+    gradient = derivative(x)
+
+    x = x - learning_rate * gradient
+
+    x_history.append(x)
+    y_history.append(f(x))
+
+print("Local minima at x =", round(x, 6))
+print("Minimum value of y =", round(f(x), 6))
+
+# Cell 5
+
+x_values = np.linspace(-8, 5, 100)
+y_values = f(x_values)
+
+# Plot original function
+plt.plot(x_values, y_values, label='Function')
+
+# Plot gradient descent steps
+plt.scatter(x_history, y_history,
+            color='red', label='Gradient Descent')
+
+plt.xlabel("x")
+plt.ylabel("y")
+plt.title("Gradient Descent Algorithm")
+plt.legend()
+plt.grid()
+plt.show()
+
+# Cell 6
+
+
+

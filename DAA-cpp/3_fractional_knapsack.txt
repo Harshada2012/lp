@@ -1,0 +1,65 @@
+#include <iostream>
+#include <algorithm>
+#include <vector>
+using namespace std;
+
+struct Item {
+    int weight;
+    int profit;
+};
+
+// Sort items by profit-to-weight ratio
+bool compare(Item a, Item b) {
+    double r1 = (double)a.profit / a.weight;
+    double r2 = (double)b.profit / b.weight;
+
+    return r1 > r2;
+}
+
+// Fractional Knapsack
+double fractionalKnapsack(vector<Item>& items, int capacity) {
+    sort(items.begin(), items.end(), compare);
+
+    double totalProfit = 0.0;
+
+    for (int i = 0; i < items.size(); i++) {
+
+        // Include complete item
+        if (items[i].weight <= capacity) {
+            capacity -= items[i].weight;
+            totalProfit += items[i].profit;
+        }
+
+        // Include fractional item
+        else {
+            totalProfit += items[i].profit *
+                           ((double)capacity / items[i].weight);
+            break;
+        }
+    }
+
+    return totalProfit;
+}
+
+int main() {
+    int n, capacity;
+
+    cout << "Enter number of items: ";
+    cin >> n;
+
+    vector<Item> items(n);
+
+    cout << "Enter weight and profit of each item:\n";
+
+    for (int i = 0; i < n; i++) {
+        cin >> items[i].weight >> items[i].profit;
+    }
+
+    cout << "Enter knapsack capacity: ";
+    cin >> capacity;
+
+    cout << "Maximum profit: "
+         << fractionalKnapsack(items, capacity);
+
+    return 0;
+}

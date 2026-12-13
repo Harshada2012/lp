@@ -1,0 +1,260 @@
+==================================================
+GROUP C: BLOCKCHAIN TECHNOLOGY
+==================================================
+
+--------------------------------------------------
+PRACTICAL 1: INSTALL METAMASK AND STUDY ETHER
+SPENDING PER TRANSACTION
+--------------------------------------------------
+
+# Aim: Install MetaMask and study the amount of Ether
+# spent per transaction.
+
+# Instructions:
+# 1. Open the official MetaMask website.
+# 2. Install the MetaMask browser extension.
+# 3. Create a new wallet and securely save the recovery phrase.
+# 4. Select an Ethereum test network.
+# 5. Obtain test Ether from a faucet.
+# 6. Send test Ether to another wallet address.
+# 7. Open the transaction details.
+# 8. Observe the gas used, gas price, and transaction fee.
+
+# Formula:
+# Transaction Fee = Gas Used * Gas Price
+
+# Observation:
+# Transaction Hash: __________________
+# Gas Used: __________________
+# Gas Price: __________________
+# Transaction Fee: __________________
+# Ether Transferred: __________________
+
+# Result:
+# MetaMask was installed successfully and the transaction
+# fee was studied using a test network.
+
+
+---
+
+--------------------------------------------------
+PRACTICAL 2: CREATE A CRYPTOCURRENCY WALLET
+USING METAMASK
+--------------------------------------------------
+
+# Aim: Create a cryptocurrency wallet using MetaMask.
+
+# Instructions:
+# 1. Install MetaMask.
+# 2. Select Create a New Wallet.
+# 3. Set a secure password.
+# 4. Generate the wallet recovery phrase.
+# 5. Write down the recovery phrase securely.
+# 6. Confirm the recovery phrase.
+# 7. Open the wallet and copy its public address.
+# 8. Select a test network.
+# 9. Perform a sample transaction using test Ether.
+
+# Precautions:
+# 1. Never share the recovery phrase.
+# 2. Never share private keys.
+# 3. Use test Ether for practical demonstrations.
+# 4. Verify the recipient address before sending.
+
+# Observation:
+# Wallet Address: __________________
+# Network: __________________
+# Transaction Hash: __________________
+
+# Result:
+# A MetaMask cryptocurrency wallet was created successfully.
+
+
+---
+
+--------------------------------------------------
+PRACTICAL 3: SMART CONTRACT FOR A CUSTOMER'S
+BANK ACCOUNT
+--------------------------------------------------
+
+# Aim: Write a smart contract on a test network for a
+# customer's bank account with deposit, withdrawal,
+# and balance operations.
+
+# Instructions:
+# 1. Open Remix IDE.
+# 2. Create a file named BankAccount.sol.
+# 3. Paste the following Solidity program.
+# 4. Compile the contract using Solidity 0.8.20.
+# 5. Connect MetaMask to an Ethereum test network.
+# 6. Deploy the contract.
+# 7. Deposit test Ether into the contract.
+# 8. Check the account balance.
+# 9. Withdraw some Ether.
+# 10. Check the updated balance.
+
+# Program:
+// SPDX-License-Identifier: MIT
+pragma solidity ^0.8.20;
+
+contract BankAccount {
+
+    mapping(address => uint256) private balances;
+
+    function deposit() public payable {
+        require(msg.value > 0, "Enter valid amount");
+
+        balances[msg.sender] += msg.value;
+    }
+
+    function withdraw(uint256 amount) public {
+    require(amount > 0, "Invalid amount");
+
+    require(
+        balances[msg.sender] >= amount,
+        "Insufficient balance"
+    );
+
+    balances[msg.sender] -= amount;
+
+    (bool success, ) = payable(msg.sender).call{value: amount}("");
+
+    require(success, "Transfer failed");
+}
+
+    function showBalance() public view returns (uint256) {
+        return balances[msg.sender];
+    }
+}
+
+# Operations:
+# Deposit: Adds Ether to the customer's account.
+# Withdraw: Transfers Ether to the customer.
+# Show Balance: Displays the customer's account balance.
+
+# Result:
+# A bank account smart contract was created and deployed
+# on a blockchain test network.
+
+
+---
+
+--------------------------------------------------
+PRACTICAL 4: SURVEY REPORT ON TYPES OF BLOCKCHAINS
+AND THEIR REAL-TIME APPLICATIONS
+--------------------------------------------------
+
+# Aim: Study different types of blockchains and their
+# real-time applications.
+
+# Instructions:
+# 1. Study the concept of blockchain technology.
+# 2. Identify different types of blockchains.
+# 3. Study their characteristics and applications.
+# 4. Prepare a survey report.
+
+# Introduction:
+# Blockchain is a distributed ledger technology that
+# stores data in blocks linked using cryptographic hashes.
+
+# Types of Blockchains:
+
+# 1. Public Blockchain
+# A public blockchain is open to everyone.
+# Examples: Bitcoin, Ethereum.
+# Applications: Cryptocurrency, decentralized finance,
+# and digital assets.
+
+# 2. Private Blockchain
+# A private blockchain is controlled by a single organization.
+# Applications: Internal record management, supply chain
+# tracking, and enterprise data management.
+
+# 3. Consortium Blockchain
+# A consortium blockchain is managed by a group
+# of organizations.
+# Applications: Banking, healthcare, interbank transactions,
+# and supply chain management.
+
+# 4. Hybrid Blockchain
+# A hybrid blockchain combines public and private features.
+# Applications: Government records, real estate,
+# and enterprise systems.
+
+# Advantages:
+# 1. Transparency
+# 2. Data integrity
+# 3. Decentralization
+# 4. Traceability
+# 5. Reduced dependency on intermediaries
+
+# Limitations:
+# 1. Scalability issues
+# 2. High energy consumption in some networks
+# 3. Regulatory challenges
+# 4. Storage requirements
+
+# Conclusion:
+# Blockchain technology is useful in finance, healthcare,
+# supply chains, identity management, and other industries.
+# The choice of blockchain depends on security, privacy,
+# performance, and organizational requirements.
+
+# Result:
+# Different types of blockchains and their applications
+# were studied successfully.
+
+
+---
+
+--------------------------------------------------
+PRACTICAL 5: CREATE A BUSINESS NETWORK
+USING HYPERLEDGER
+--------------------------------------------------
+
+# Aim: Create a business network using Hyperledger Fabric.
+
+# Instructions:
+# 1. Install Docker and Docker Compose.
+# 2. Install Hyperledger Fabric prerequisites.
+# 3. Download Fabric samples.
+# 4. Start the test network.
+# 5. Create a channel.
+# 6. Deploy a smart contract.
+# 7. Invoke transactions.
+# 8. Query the blockchain ledger.
+
+# Commands:
+
+# Download Hyperledger Fabric samples
+git clone https://github.com/hyperledger/fabric-samples.git
+
+cd fabric-samples/test-network
+
+# Start the test network
+./network.sh up createChannel
+
+# Deploy the basic asset-transfer chaincode
+./network.sh deployCC -ccn basic \
+    -ccp ../asset-transfer-basic/chaincode-go \
+    -ccl go
+
+# Query the ledger
+./network.sh \
+    -c mychannel \
+    -ccn basic \
+    query \
+    -c '{"Args":["GetAllAssets"]}'
+
+# Stop the network
+./network.sh down
+
+# Result:
+# A business network was created using Hyperledger Fabric.
+# Transactions were executed and the ledger was queried
+# successfully.
+
+
+==================================================
+END OF BLOCKCHAIN PRACTICALS
+==================================================

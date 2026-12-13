@@ -1,0 +1,148 @@
+# Cell 1
+
+import numpy as np
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+from sklearn.model_selection import train_test_split
+from sklearn.preprocessing import StandardScaler
+from sklearn.neighbors import KNeighborsClassifier
+
+from sklearn.metrics import confusion_matrix
+from sklearn.metrics import accuracy_score
+from sklearn.metrics import precision_score
+from sklearn.metrics import recall_score
+from sklearn.metrics import classification_report
+
+# Cell 2
+
+df = pd.read_csv("diabetes.csv")
+
+df.head()
+
+# Cell 3
+
+df.shape
+
+# Cell 4
+
+df.info()
+
+# Cell 5
+
+df.isnull().sum()
+
+# Cell 6
+
+print(df['Outcome'].value_counts())
+
+# Cell 7
+
+# Remove missing values
+df = df.dropna()
+
+# Remove duplicate rows
+df = df.drop_duplicates()
+
+df.head()
+
+# Cell 8
+
+sns.countplot(x='Outcome', data=df)
+
+plt.title("Diabetes Class Distribution")
+plt.xlabel("Outcome")
+plt.ylabel("Count")
+plt.show()
+
+# Cell 9
+
+# Independent variables
+X = df.drop('Outcome', axis=1)
+
+# Dependent variable
+y = df['Outcome']
+
+# Cell 10
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, random_state=42, stratify=y
+)
+
+print("Training data:", X_train.shape)
+print("Testing data:", X_test.shape)
+
+# Cell 11
+
+scaler = StandardScaler()
+
+X_train = scaler.fit_transform(X_train)
+X_test = scaler.transform(X_test)
+
+# Cell 12
+
+knn = KNeighborsClassifier(n_neighbors=5)
+
+# Train model
+knn.fit(X_train, y_train)
+
+# Predict values
+knn_pred = knn.predict(X_test)
+
+# Cell 13
+
+accuracy = accuracy_score(y_test, knn_pred)
+error_rate = 1 - accuracy
+precision = precision_score(y_test, knn_pred)
+recall = recall_score(y_test, knn_pred)
+
+print("Accuracy:", accuracy)
+print("Error Rate:", error_rate)
+print("Precision:", precision)
+print("Recall:", recall)
+
+print("\nAccuracy Percentage:", accuracy * 100)
+print("Error Rate Percentage:", error_rate * 100)
+
+# Cell 14
+
+cm = confusion_matrix(y_test, knn_pred)
+
+print("Confusion Matrix:")
+print(cm)
+
+sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
+
+plt.title("KNN Confusion Matrix")
+plt.xlabel("Predicted")
+plt.ylabel("Actual")
+plt.show()
+
+# Cell 15
+
+print(classification_report(y_test, knn_pred))
+
+# Cell 16
+
+results = pd.DataFrame({
+    'Metric': ['Accuracy', 'Error Rate', 'Precision', 'Recall'],
+    'Score': [accuracy, error_rate, precision, recall]
+})
+
+results
+
+# Cell 17
+
+results.plot(x='Metric', y='Score', kind='bar')
+
+plt.title("KNN Performance Metrics")
+plt.ylabel("Score")
+plt.xticks(rotation=0)
+plt.ylim(0, 1)
+plt.show()
+
+# Cell 18
+
+
+

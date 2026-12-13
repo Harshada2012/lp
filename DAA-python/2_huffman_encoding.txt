@@ -1,0 +1,56 @@
+import heapq
+
+def huffman_encoding(data):
+    if not data:
+        return []
+    if len(data) == 1:
+        char = next(iter(data))
+        return [(char, "0")]
+
+    # heap: (freq, tie_breaker, [(char, code), ...])
+    heap = [(freq, i, [(char, "")]) for i, (char, freq) in enumerate(data.items())]
+    heapq.heapify(heap)
+    counter = len(heap)
+
+    while len(heap) > 1:
+        freq1, _, list1 = heapq.heappop(heap)
+        freq2, _, list2 = heapq.heappop(heap)
+
+        # prepend 0 to left, 1 to right
+        list1 = [(char, "0" + code) for char, code in list1]
+        list2 = [(char, "1" + code) for char, code in list2]
+
+        merged = list1 + list2
+        heapq.heappush(heap, (freq1 + freq2, counter, merged))
+        counter += 1
+
+    return sorted(heap[0][2], key=lambda x: x[0])
+
+# --- Main ---
+try:
+    n = int(input("Enter number of characters: "))
+    if n <= 0:
+        raise ValueError("Number of characters must be positive.")
+
+    data = {}
+    for _ in range(n):
+        char = input("Enter character: ")
+        freq = int(input("Enter frequency: "))
+
+        if len(char) != 1:
+            raise ValueError("Enter only one character.")
+        if freq <= 0:
+            raise ValueError("Frequency must be positive.")
+        if char in data:
+            raise ValueError("Duplicate characters are not allowed.")
+        
+        data[char] = freq
+
+    codes = huffman_encoding(data)
+    print("\nCharacter : Huffman Code")
+    print("-------------------------")
+    for char, code in codes:
+        print(f"{char} : {code}")
+
+except ValueError as e:
+    print("Error:", e)
